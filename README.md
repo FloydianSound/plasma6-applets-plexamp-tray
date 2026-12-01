@@ -14,10 +14,13 @@ Instead of keeping a full Electron desktop window on your taskbar, Plexamp Headl
 
 ## Install
 
-### Arch Linux / CachyOS (AUR)
+### Arch Linux / CachyOS (`makepkg`)
 ```bash
-paru -S plasma6-applets-plexamp-tray
+git clone https://github.com/FloydianSound/plasma6-applets-plexamp-tray.git
+cd plasma6-applets-plexamp-tray/packaging/aur
+makepkg -si
 ```
+*(AUR package submission pending AUR registration reopening.)*
 
 ### From Source
 ```bash
