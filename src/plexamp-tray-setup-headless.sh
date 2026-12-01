@@ -54,10 +54,20 @@ if [[ $# -ge 1 ]]; then
     echo "Claiming player as '${PLEXAMP_PLAYER_NAME}'..."
     echo "(Press Ctrl+C once 'Plexamp is now signed in and ready!' appears, then enable the user services.)"
     exec plexamp-tray-daemon
-else
-    echo "Next steps:"
-    echo "  1. Grab a 4-minute Plex Pass claim token at https://plex.tv/claim"
-    echo "  2. Claim once: PLEXAMP_CLAIM_TOKEN=claim-XXXX PLEXAMP_PLAYER_NAME='Desktop Tray' plexamp-tray-daemon"
-    echo "     (Press Ctrl+C once signed in.)"
-    echo "  3. Enable services: systemctl --user enable --now plexamp-tray-daemon.service plexamp-tray-mpris.service"
+elif [[ -t 0 ]]; then
+    echo "Grab a 4-minute Plex Pass claim token at https://plex.tv/claim"
+    read -rsp "Paste claim token (hidden, or press Enter to skip): " CLAIM_INPUT
+    echo ""
+    if [[ -n "${CLAIM_INPUT}" ]]; then
+        read -rp "Player name [$(hostname) Tray]: " NAME_INPUT
+        export PLEXAMP_CLAIM_TOKEN="${CLAIM_INPUT}"
+        export PLEXAMP_PLAYER_NAME="${NAME_INPUT:-$(hostname) Tray}"
+        echo "Claiming player as '${PLEXAMP_PLAYER_NAME}'..."
+        echo "(Press Ctrl+C once 'Plexamp is now signed in and ready!' appears.)"
+        exec plexamp-tray-daemon
+    fi
 fi
+
+echo "Next steps:"
+echo "  1. Run 'plexamp-tray-setup-headless' interactively to claim without saving tokens in shell history."
+echo "  2. Enable services: systemctl --user enable --now plexamp-tray-daemon.service plexamp-tray-mpris.service"

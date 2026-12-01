@@ -34,9 +34,9 @@ Run `make kdestore-zip` to build `io.github.floydiansound.plexamptray.plasmoid` 
 
 ## Quickstart (Local Headless Player)
 1. Grab a 4-minute Plex Pass claim token at https://plex.tv/claim.
-2. Download portable Node 20 + Plexamp Headless and claim your player (press `Ctrl+C` once it prints `Plexamp is now signed in and ready!`):
+2. Download portable Node 20 + Plexamp Headless and claim interactively (the prompt hides your claim token so it stays out of shell history; press `Ctrl+C` once it prints `Plexamp is now signed in and ready!`):
    ```bash
-   plexamp-tray-setup-headless claim-YOUR_TOKEN "Desktop Tray"
+   plexamp-tray-setup-headless
    ```
 3. Enable and start the background audio daemon + MPRIS2 bridge:
    ```bash

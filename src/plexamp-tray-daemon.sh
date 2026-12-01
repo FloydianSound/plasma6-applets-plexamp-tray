@@ -29,7 +29,9 @@ if [[ ! -f "${SHIM_JS}" ]]; then
     SHIM_JS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/plexamp-tray-localhost.cjs"
 fi
 
+umask 077
 mkdir -p "${DATA_BASE}/data" "${DATA_BASE}/config" "${DATA_BASE}/cache"
+chmod 700 "${DATA_BASE}" "${DATA_BASE}/data" "${DATA_BASE}/config" "${DATA_BASE}/cache"
 
 export XDG_DATA_HOME="${DATA_BASE}/data"
 export XDG_CONFIG_HOME="${DATA_BASE}/config"

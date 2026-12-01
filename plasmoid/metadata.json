@@ -14,7 +14,7 @@
         "Id": "io.github.floydiansound.plexamptray",
         "License": "MIT",
         "Name": "Plexamp Tray",
-        "Version": "0.1.0",
+        "Version": "0.1.1",
         "Website": "https://github.com/floydiansound/plasma6-applets-plexamp-tray"
     },
     "X-Plasma-API-Minimum-Version": "6.0",

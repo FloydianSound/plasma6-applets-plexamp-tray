@@ -1,6 +1,6 @@
 # Maintainer: floydiansound <djfloydiansound@gmail.com>
 pkgname=plasma6-applets-plexamp-tray
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="KDE Plasma 6 system-tray card and MPRIS2 bridge for Plexamp Headless"
 arch=('any')

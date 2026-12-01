@@ -2,8 +2,8 @@ post_install() {
     cat <<'EOF'
 ==> Plexamp Tray installed!
 ==> 1. If you need a local Plexamp Headless backend (isolated Node 20 runtime):
-       plexamp-tray-setup-headless claim-YOUR_TOKEN "Desktop Tray"
-       (Get a 4-minute Plex Pass claim token at https://plex.tv/claim)
+       plexamp-tray-setup-headless
+       (Interactive hidden prompt; grab a 4-minute Plex Pass claim token at https://plex.tv/claim)
 ==> 2. Start user services:
        systemctl --user enable --now plexamp-tray-daemon.service plexamp-tray-mpris.service
        (For a remote Pi/NAS headless player, put PLEXAMP_URL=http://HOST:32500 in

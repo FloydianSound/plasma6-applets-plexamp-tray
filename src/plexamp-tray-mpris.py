@@ -4,14 +4,20 @@
 Long-polls Plexamp's timeline endpoint (/player/timeline/poll?wait=1) so
 hardware media keys, KDE Lockscreen, and Plasma Media Player control headless
 Plexamp natively with near-zero idle CPU.
+
+Privacy: Album artwork is fetched privately using the X-Plex-Token HTTP header
+and cached locally under $XDG_RUNTIME_DIR (mode 0600) so no Plex auth token is
+ever published onto D-Bus via mpris:artUrl.
 """
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 import signal
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -40,6 +46,77 @@ STATE_MAP = {
     "paused": "Paused",
     "stopped": "Stopped",
 }
+
+
+class ArtCache:
+    """Fetches Plex cover art with header auth and exposes a token-free file:// URI."""
+
+    def __init__(self) -> None:
+        base = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
+        self._dir = os.path.join(base, f"plexamp-tray-art-{os.getuid()}")
+        os.makedirs(self._dir, mode=0o700, exist_ok=True)
+        try:
+            os.chmod(self._dir, 0o700)
+        except OSError:
+            pass
+        self._last_key: str = ""
+        self._last_path: str = ""
+
+    def resolve(self, art_fetch_url: str, token: str) -> str:
+        if not art_fetch_url:
+            return ""
+        # Strip any accidental query-string token before keying/logging
+        cache_key = hashlib.sha256(art_fetch_url.encode("utf-8")).hexdigest()[:16]
+        if cache_key == self._last_key and self._last_path and os.path.exists(self._last_path):
+            return f"file://{self._last_path}"
+
+        headers = {"Accept": "image/*"}
+        if token:
+            headers["X-Plex-Token"] = token
+
+        try:
+            req = urllib.request.Request(art_fetch_url, headers=headers)
+            with urllib.request.urlopen(req, timeout=6.0) as resp:
+                data = resp.read(5 * 1024 * 1024)  # 5 MiB safety cap
+        except Exception as exc:
+            LOG.debug("Cover art fetch failed: %s", exc)
+            return ""
+
+        if not data:
+            return ""
+
+        out_path = os.path.join(self._dir, f"cover-{cache_key}.img")
+        tmp_path = f"{out_path}.tmp"
+        fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
+            os.replace(tmp_path, out_path)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            return ""
+
+        if self._last_path and self._last_path != out_path:
+            try:
+                os.unlink(self._last_path)
+            except OSError:
+                pass
+
+        self._last_key = cache_key
+        self._last_path = out_path
+        return f"file://{out_path}"
+
+    def cleanup(self) -> None:
+        if self._last_path:
+            try:
+                os.unlink(self._last_path)
+            except OSError:
+                pass
+            self._last_path = ""
+            self._last_key = ""
 
 
 class PlexampClient:
@@ -81,7 +158,7 @@ class PlexampClient:
         threading.Thread(target=_worker, daemon=True).start()
 
 
-def parse_timeline_xml(raw: bytes) -> dict | None:
+def parse_timeline_xml(raw: bytes, art_cache: ArtCache | None = None) -> dict | None:
     if not raw:
         return None
     root = ET.fromstring(raw)
@@ -104,7 +181,9 @@ def parse_timeline_xml(raw: bytes) -> dict | None:
     title = ""
     artist = ""
     album = ""
-    art_url = ""
+    art_fetch_url = ""
+    art_token = ""
+    art_uri = ""
     track_key = music_tl.attrib.get("ratingKey") or music_tl.attrib.get("key") or "0"
 
     if track is not None:
@@ -120,18 +199,28 @@ def parse_timeline_xml(raw: bytes) -> dict | None:
         )
         if thumb:
             if thumb.startswith(("http://", "https://")):
-                art_url = thumb
+                parsed_u = urllib.parse.urlsplit(thumb)
+                q_pairs = urllib.parse.parse_qsl(parsed_u.query, keep_blank_values=True)
+                clean_pairs = []
+                for k, v in q_pairs:
+                    if k.lower() == "x-plex-token":
+                        art_token = v
+                    else:
+                        clean_pairs.append((k, v))
+                art_fetch_url = urllib.parse.urlunsplit(
+                    (parsed_u.scheme, parsed_u.netloc, parsed_u.path, urllib.parse.urlencode(clean_pairs), "")
+                )
             else:
                 proto = music_tl.attrib.get("protocol") or "http"
                 addr = music_tl.attrib.get("address") or ""
                 port = music_tl.attrib.get("port") or ""
-                token = music_tl.attrib.get("token") or ""
+                art_token = music_tl.attrib.get("token") or ""
                 if addr:
                     host = f"{addr}:{port}" if port else addr
-                    sep = "&" if "?" in thumb else "?"
-                    art_url = f"{proto}://{host}{thumb}"
-                    if token:
-                        art_url = f"{art_url}{sep}X-Plex-Token={urllib.parse.quote(token)}"
+                    art_fetch_url = f"{proto}://{host}{thumb}"
+
+        if art_fetch_url and art_cache is not None:
+            art_uri = art_cache.resolve(art_fetch_url, art_token)
 
     safe_id = "".join(ch if ch.isalnum() else "_" for ch in str(track_key)) or "0"
     metadata: dict[str, object] = {
@@ -145,8 +234,8 @@ def parse_timeline_xml(raw: bytes) -> dict | None:
         metadata["xesam:artist"] = dbus.Array([dbus.String(artist)], signature="s")
     if album:
         metadata["xesam:album"] = dbus.String(album)
-    if art_url:
-        metadata["mpris:artUrl"] = dbus.String(art_url)
+    if art_uri:
+        metadata["mpris:artUrl"] = dbus.String(art_uri)
 
     return {
         "playback_status": playback_status,
@@ -154,7 +243,7 @@ def parse_timeline_xml(raw: bytes) -> dict | None:
         "duration_us": max(0, duration_ms * 1000),
         "volume": volume,
         "metadata": metadata,
-        "track_sig": (safe_id, title, artist, album, art_url, duration_ms),
+        "track_sig": (safe_id, title, artist, album, art_uri, duration_ms),
     }
 
 
@@ -354,7 +443,7 @@ class PlexampMPRIS(dbus.service.Object):
         pass
 
 
-def poll_loop(client: PlexampClient, mpris: PlexampMPRIS, stop_event: threading.Event) -> None:
+def poll_loop(client: PlexampClient, mpris: PlexampMPRIS, art_cache: ArtCache, stop_event: threading.Event) -> None:
     first = True
     while not stop_event.is_set():
         try:
@@ -364,7 +453,7 @@ def poll_loop(client: PlexampClient, mpris: PlexampMPRIS, stop_event: threading.
                 timeout=35.0,
             )
             first = False
-            parsed = parse_timeline_xml(raw)
+            parsed = parse_timeline_xml(raw, art_cache=art_cache)
             if parsed is not None:
                 GLib.idle_add(mpris.apply_state, parsed)
         except urllib.error.URLError as exc:
@@ -388,18 +477,20 @@ def main() -> int:
     bus = dbus.SessionBus()
     client = PlexampClient(BASE_URL, CLIENT_ID)
     mpris = PlexampMPRIS(bus, client)
+    art_cache = ArtCache()
 
     loop = GLib.MainLoop()
     stop_event = threading.Event()
 
     def _shutdown(*_args: object) -> None:
         stop_event.set()
+        art_cache.cleanup()
         loop.quit()
 
     signal.signal(signal.SIGINT, _shutdown)
     signal.signal(signal.SIGTERM, _shutdown)
 
-    poller = threading.Thread(target=poll_loop, args=(client, mpris, stop_event), daemon=True)
+    poller = threading.Thread(target=poll_loop, args=(client, mpris, art_cache, stop_event), daemon=True)
     poller.start()
 
     LOG.info("MPRIS bridge active on %s -> %s", BUS_NAME, BASE_URL)
