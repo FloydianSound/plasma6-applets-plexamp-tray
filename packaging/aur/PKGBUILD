@@ -20,7 +20,7 @@ optdepends=(
 )
 install="${pkgname}.install"
 source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('04db1f3322d7fcb64cacbc3575a5f847b02b7f3cef994e0e0731cb0d4022e862')
 
 package() {
     cd "${srcdir}/${pkgname}-${pkgver}"

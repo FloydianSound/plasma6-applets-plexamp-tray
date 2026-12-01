@@ -15,6 +15,6 @@ pkgbase = plasma6-applets-plexamp-tray
 	optdepends = curl: download portable Node 20 and Plexamp Headless via plexamp-tray-setup-headless
 	optdepends = plexamp-headless: alternative system-wide headless backend
 	source = plasma6-applets-plexamp-tray-0.1.0.tar.gz::https://github.com/floydiansound/plasma6-applets-plexamp-tray/archive/refs/tags/v0.1.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 04db1f3322d7fcb64cacbc3575a5f847b02b7f3cef994e0e0731cb0d4022e862
 
 pkgname = plasma6-applets-plexamp-tray
