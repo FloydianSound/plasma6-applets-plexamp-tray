@@ -4,6 +4,12 @@ A native **KDE Plasma 6** system-tray card and lightweight **MPRIS2 media-key br
 
 Instead of keeping a full Electron desktop window on your taskbar, Plexamp Headless runs quietly in the background into PipeWire, and clicking your Plasma tray icon pops open the real mobile Plexamp UI (Sweet Fades, Guest DJs, Sonic Sage, waveform seekbar, star ratings) flush inside a single native KDE System Tray card.
 
+<p align="center">
+  <img src="docs/screenshot-horizontal.png" alt="Plexamp Tray — Horizontal View" height="300" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshot-vertical.png" alt="Plexamp Tray — Vertical Phone-Card View" height="300" />
+</p>
+
 ## Features
 - **True Plasma 6 System Tray Card:** Edge-to-edge `390×660` popup (configurable size), native System Tray Pin button (`Keep Open`), zero duplicate window borders or browser chrome.
 - **Zero Idle Chromium Bloat:** Uses a persistent `WebEngineProfile` (theme & settings survive reloads) wrapped in a lazy `Loader` that unloads `QtWebEngineView` after 60 seconds closed (configurable; set `0` to keep warm).
@@ -30,7 +36,9 @@ sudo make install
 ```
 
 ### KDE Store (Plasmoid Only — No Local Daemon/MPRIS)
-Run `make kdestore-zip` to build `io.github.floydiansound.plexamptray.plasmoid` for upload or local `kpackagetool6 --type Plasma/Applet --install`.
+Install directly from Plasma's **Get New Widgets…** or via the KDE Store listing: https://store.kde.org/p/2383274/
+
+To package locally from source, run `make kdestore-zip` to build `io.github.floydiansound.plexamptray.plasmoid`.
 
 ## Quickstart (Local Headless Player)
 1. Grab a 4-minute Plex Pass claim token at https://plex.tv/claim.
