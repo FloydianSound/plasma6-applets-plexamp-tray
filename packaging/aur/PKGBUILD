@@ -1,0 +1,28 @@
+# Maintainer: floydiansound <djfloydiansound@gmail.com>
+pkgname=plasma6-applets-plexamp-tray
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="KDE Plasma 6 system-tray card and MPRIS2 bridge for Plexamp Headless"
+arch=('any')
+url="https://github.com/floydiansound/plasma6-applets-plexamp-tray"
+license=('MIT')
+depends=(
+    'plasma-workspace'
+    'plasma5support'
+    'qt6-webengine'
+    'python'
+    'python-dbus'
+    'python-gobject'
+)
+optdepends=(
+    'curl: download portable Node 20 and Plexamp Headless via plexamp-tray-setup-headless'
+    'plexamp-headless: alternative system-wide headless backend'
+)
+install="${pkgname}.install"
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    make DESTDIR="${pkgdir}" PREFIX="/usr" install
+}

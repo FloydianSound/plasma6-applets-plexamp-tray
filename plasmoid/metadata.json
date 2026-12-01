@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "floydiansound"
+            }
+        ],
+        "BugReportUrl": "https://github.com/floydiansound/plasma6-applets-plexamp-tray/issues",
+        "Category": "Multimedia",
+        "Description": "Native KDE Plasma 6 system-tray card for Plexamp Headless with lazy WebEngine unloading",
+        "EnabledByDefault": true,
+        "Icon": "plexamp-tray",
+        "Id": "io.github.floydiansound.plexamptray",
+        "License": "MIT",
+        "Name": "Plexamp Tray",
+        "Version": "0.1.0",
+        "Website": "https://github.com/floydiansound/plasma6-applets-plexamp-tray"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "ApplicationStatus"
+}

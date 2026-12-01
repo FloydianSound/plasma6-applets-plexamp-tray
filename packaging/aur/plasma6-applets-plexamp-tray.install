@@ -1,0 +1,20 @@
+post_install() {
+    cat <<'EOF'
+==> Plexamp Tray installed!
+==> 1. If you need a local Plexamp Headless backend (isolated Node 20 runtime):
+       plexamp-tray-setup-headless claim-YOUR_TOKEN "Desktop Tray"
+       (Get a 4-minute Plex Pass claim token at https://plex.tv/claim)
+==> 2. Start user services:
+       systemctl --user enable --now plexamp-tray-daemon.service plexamp-tray-mpris.service
+       (For a remote Pi/NAS headless player, put PLEXAMP_URL=http://HOST:32500 in
+        ~/.config/plexamp-tray/env and enable only plexamp-tray-mpris.service.)
+==> 3. Show the icon in KDE Plasma 6:
+       Right-click System Tray -> Configure System Tray -> Entries ->
+       set 'Plexamp Tray' to Always shown.
+       (If not listed yet, run: systemctl --user restart plasma-plasmashell.service)
+EOF
+}
+
+post_upgrade() {
+    echo "==> Reload Plasma if the tray widget updated: systemctl --user restart plasma-plasmashell.service"
+}

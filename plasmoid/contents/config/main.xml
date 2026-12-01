@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="plexampUrl" type="String">
+            <default>http://127.0.0.1:32500</default>
+        </entry>
+        <entry name="idleUnloadSeconds" type="Int">
+            <default>60</default>
+        </entry>
+        <entry name="popupWidth" type="Int">
+            <default>390</default>
+        </entry>
+        <entry name="popupHeight" type="Int">
+            <default>660</default>
+        </entry>
+    </group>
+</kcfg>

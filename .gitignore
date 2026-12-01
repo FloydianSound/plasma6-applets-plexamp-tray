@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.pkg.tar.*
+*.tar.gz
+*.tar.xz
+*.tar.bz2
+packaging/aur/pkg/
+packaging/aur/src/
+.DS_Store
